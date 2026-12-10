@@ -1,8 +1,7 @@
-
 import pennylane as qml
 from pennylane import numpy as np
 
-# Step 1: Define the hydrogen molecule
+# Define the hydrogen molecule
 symbols = ["H", "H"]
 
 geometry = np.array([
@@ -17,7 +16,7 @@ H, qubits = qml.qchem.molecular_hamiltonian(
 electrons = 2
 hf_state = qml.qchem.hf_state(electrons, qubits)
 
-# Step 2: Create the operator pool
+# Create the operator pool
 singles, doubles = qml.qchem.excitations(
     electrons, qubits
 )
@@ -27,7 +26,7 @@ operator_pool = (
     + [qml.SingleExcitation(0.0, wires=w) for w in singles]
 )
 
-# Step 3: Define the initial circuit
+# Define the initial circuit
 dev = qml.device("default.qubit", wires=qubits)
 
 @qml.qnode(dev)
@@ -35,7 +34,7 @@ def circuit():
     qml.BasisState(hf_state, wires=range(qubits))
     return qml.expval(H)
 
-# Step 4: Run CV-ADAPT-VQE
+# Run CV-ADAPT-VQE
 opt = qml.optimize.AdaptiveOptimizer(
     param_steps=30,
     stepsize=0.2
